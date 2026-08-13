@@ -1963,6 +1963,14 @@ module Numo
 
       bchr = blas_char(a)
       raise ArgumentError, "invalid array type: #{a.class}" if bchr == 'n'
+      # `a` and `b` are passed straight to the `#{bchr}gelsd` LAPACK routine, which is
+      # strictly typed. `blas_char` maps integer NArrays to 'd', so a non-floating input
+      # would otherwise be reinterpreted byte-for-byte as a float and give a wrong result
+      # with no error. Require the exact floating class and fail loudly; the caller should
+      # cast explicitly (e.g. `Numo::DFloat.cast(b)`).
+      fclass = { 'd' => Numo::DFloat, 's' => Numo::SFloat, 'z' => Numo::DComplex, 'c' => Numo::SComplex }.fetch(bchr)
+      raise ArgumentError, "array a must be a #{fclass} (got #{a.class})" unless a.is_a?(fclass)
+      raise ArgumentError, "array b must be a #{fclass} matching a (got #{b.class}); cast it explicitly, e.g. #{fclass}.cast(b)" unless b.is_a?(fclass)
 
       m, n = a.shape
       if m < n
