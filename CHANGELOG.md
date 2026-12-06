@@ -1,3 +1,7 @@
+## [[0.11.0](https://github.com/yoshoku/numo-linalg-alt/compare/v0.10.1...v0.11.0)] - 2026-12-06
+
+- relax numo-narray-alt upper bound to < 0.13.0.
+
 ## [[0.10.1](https://github.com/yoshoku/numo-linalg-alt/compare/v0.10.0...v0.10.1)] - 2026-07-17
 
 - bump OpenBLAS from 0.3.33 to 0.3.34.
