@@ -985,6 +985,19 @@ class TestLinalg < Minitest::Test # rubocop:disable Metrics/ClassLength
     assert_equal(2, Numo::Linalg.matrix_rank(a))
   end
 
+  def test_lstsq_rejects_non_floating_b
+    a = Numo::DFloat.new(5, 3).rand - 0.5
+    # integer b would be reinterpreted byte-for-byte as double by dgelsd and give a
+    # wrong result with no error, so it must raise instead.
+    assert_raises(ArgumentError) { Numo::Linalg.lstsq(a, Numo::Int32.cast([1, 2, 3, 4, 5])) }
+    assert_raises(ArgumentError) { Numo::Linalg.lstsq(a, Numo::UInt32.cast([1, 2, 3, 4, 5])) }
+    # precision mismatch (SFloat b with DFloat a) is rejected too.
+    assert_raises(ArgumentError) { Numo::Linalg.lstsq(a, Numo::SFloat.new(5).rand) }
+    # the matching floating type still works.
+    x, = Numo::Linalg.lstsq(a, Numo::DFloat.new(5).rand)
+    assert_equal(3, x.size)
+  end
+
   def test_lstsq
     # --- vec
     a = Numo::DFloat.new(5, 8).rand - 0.5
